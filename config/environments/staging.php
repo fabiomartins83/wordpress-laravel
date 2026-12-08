@@ -1,5 +1,9 @@
 <?php
 
+if (defined('WP_HOME') || defined('DISALLOW_INDEXING')) {
+    return [];
+}
+
 /**
  * Configuration overrides for WP_ENV === 'staging'
  */

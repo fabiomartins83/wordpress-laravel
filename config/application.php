@@ -13,6 +13,15 @@ use Roots\WPConfig\Config;
 
 use function Env\env;
 
+// Se o WordPress já executou este arquivo, evita redefinições quando o Acorn lê config/
+if (defined('WP_HOME')) {
+    return [
+        'env' => defined('WP_ENV') ? WP_ENV : 'production',
+        'home' => WP_HOME,
+        'siteurl' => defined('WP_SITEURL') ? WP_SITEURL : '',
+    ];
+}
+
 // CONVERT_* + STRIP_QUOTES + LOCAL_FIRST
 Env\Env::$options
     = Env\Env::CONVERT_BOOL
@@ -63,7 +72,9 @@ if (file_exists($root_dir . '/.env')) {
  * Set up our global environment constant and load its config first
  * Default: production
  */
-define('WP_ENV', env('WP_ENV') ?: 'production');
+if (!defined('WP_ENV')) {
+    define('WP_ENV', env('WP_ENV') ?: 'production');
+}
 
 /**
  * Set WP_ENVIRONMENT_TYPE if not already defined

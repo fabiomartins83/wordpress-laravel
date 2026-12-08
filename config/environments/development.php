@@ -1,5 +1,9 @@
 <?php
 
+if (defined('SAVEQUERIES')) {
+    return [];
+}
+
 /**
  * Configuration overrides for WP_ENV === 'development'
  */
