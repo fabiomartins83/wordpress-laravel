@@ -27,7 +27,7 @@ web/.htaccess
 auth.json
 
 # Node.js
-*/node_modules/
+web/app/themes/libretheme/node_modules/
 
 # PHPUnit/Pest
 phpunit.xml
