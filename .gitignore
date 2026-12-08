@@ -19,6 +19,7 @@ web/.htaccess
 
 # Composer
 /vendor
+vendor/
 auth.json
 
 # PHPUnit/Pest
@@ -28,3 +29,8 @@ phpunit.xml
 
 # WP-CLI
 wp-cli.local.yml
+
+# Node.js
+frontend/node_modules
+node_modules/
+/node_modules
