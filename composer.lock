@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "9a9759939d6a53caac88e4321f90d4a7",
+    "content-hash": "c318645264d3879afbbbf867a165c3fe",
     "packages": [
         {
             "name": "brick/math",
@@ -7572,6 +7572,24 @@
             },
             "time": "2026-09-29T13:03:58+00:00",
             "published-time": "2026-09-29T13:03:58+00:00"
+        },
+        {
+            "name": "wpackagist-plugin/wpvivid-backuprestore",
+            "version": "0.9.140",
+            "source": {
+                "type": "svn",
+                "url": "https://plugins.svn.wordpress.org/wpvivid-backuprestore/",
+                "reference": "tags/0.9.140"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://downloads.wordpress.org/plugin/wpvivid-backuprestore.0.9.140.zip"
+            },
+            "require": {
+                "composer/installers": "^1.0 || ^2.0"
+            },
+            "type": "wordpress-plugin",
+            "homepage": "https://wordpress.org/plugins/wpvivid-backuprestore/"
         }
     ],
     "packages-dev": [
@@ -10721,7 +10739,9 @@
     ],
     "aliases": [],
     "minimum-stability": "dev",
-    "stability-flags": {},
+    "stability-flags": {
+        "wpackagist-plugin/wpvivid-backuprestore": 20
+    },
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
