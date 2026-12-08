@@ -1,4 +1,5 @@
 import { createApp } from 'vue';
+import './stack-playground.js';
 
 const ExemploContador = {
   template: `

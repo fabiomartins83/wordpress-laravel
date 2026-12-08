@@ -1,0 +1,24 @@
+<?php
+/**
+ * Plugin Name: Global Body Structure
+ * Description: Assume a estrutura HTML completa do <body> independentemente do tema ativo.
+ */
+
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+add_filter('template_include', static function (string $template): string {
+    // Permite desativar pontualmente via filtro (ex.: em endpoints específicos ou previews)
+    if (apply_filters('global_body_structure_bypass', false, $template)) {
+        return $template;
+    }
+
+    $master = __DIR__ . '/custom-body-layout/views/master.php';
+
+    if (is_readable($master)) {
+        return $master;
+    }
+
+    return $template;
+}, 999);
