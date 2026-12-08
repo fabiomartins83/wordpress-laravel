@@ -1,0 +1,45 @@
+name: Pipeline CI - Validar WordPress (Composer + Bootstrap + Vue.js)
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  wordpress-ci:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Checkout repository
+        uses: actions/checkout@v4
+
+      - name: 2. Setup PHP and Composer
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: mysqli, pdo_mysql, mbstring, curl, intl, zip, gd
+          tools: composer:v2
+          coverage: none
+
+      - name: 3. Validate composer.json and composer.lock
+        run: composer validate --strict
+
+      - name: 4. Install WordPress and Composer dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: 5. Lint custom PHP syntax (mu-plugins and custom themes)
+        run: |
+          if [ -d "wp-content/mu-plugins" ]; then
+            find wp-content/mu-plugins -name "*.php" -print0 | xargs -0 -n1 php -l
+          fi
+          if [ -f "wp-config-sample.php" ]; then
+            php -l wp-config-sample.php
+          fi
+
+      - name: 6. Verify custom Bootstrap & Vue.js assets exist
+        run: |
+          test -f wp-content/mu-plugins/custom-assets-loader.php
+          test -f wp-content/mu-plugins/assets/style.css
+          test -f wp-content/mu-plugins/assets/app.js
+          echo "Todos os arquivos customizados de Bootstrap 5 e Vue.js 3 foram validados com sucesso!"

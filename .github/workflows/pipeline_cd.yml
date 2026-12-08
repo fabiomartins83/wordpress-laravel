@@ -1,0 +1,137 @@
+name: CD - Deploy Atômico AlwaysData
+
+#on:
+#  workflow_run:
+#    # Substitua pelo 'name:' exato definido no seu arquivo de CI
+#    workflows: ["CI"]
+#    types:
+#      - completed
+#    branches:
+#      - main
+
+env:
+  PHP_VERSION: '8.2'
+  
+#jobs:
+#  deploy:
+#    name: Deploy atômico zero-downtime com symlink releases via SSH/rsync
+#    runs-on: ubuntu-latest
+#    # Só executa se o pipeline de CI finalizou com sucesso
+#    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+
+    steps:
+
+jobs:
+  deploy:
+    name: Build, Blade Cache & Deploy AlwaysData
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Checkout do código
+        uses: actions/checkout@v4
+
+      - name: 2. Configurar PHP e Composer
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          tools: composer:v2
+          coverage: none
+
+      - name: 3. Instalar dependências PHP de produção (otimizado para 100 MB)
+        run: |
+          composer install \
+            --no-dev \
+            --no-interaction \
+            --prefer-dist \
+            --optimize-autoloader \
+            --classmap-authoritative
+          find vendor -type f \( -name "*.md" -o -name "LICENSE*" -o -name "CHANGELOG*" \) -delete
+
+      - name: 4. Configurar chave SSH
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          echo "${{ secrets.AD_SSH_PRIVATE_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "${{ secrets.AD_SSH_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: 5. Preparar diretórios e manter apenas a release atual antes do envio
+        run: |
+          RELEASE_ID=$(date -u +%Y%m%d%H%M%S)
+          echo "RELEASE_ID=$RELEASE_ID" >> $GITHUB_ENV
+
+          ssh "${{ secrets.AD_SSH_USER }}@${{ secrets.AD_SSH_HOST }}" bash -s << 'EOF'
+            set -e
+            mkdir -p ~/portal/releases ~/portal/shared/uploads
+
+            # Mantém apenas a release atualmente ativa antes de enviar a nova
+            # Assim, durante e após o deploy, haverá no máximo 2 releases (atual + nova)
+            CURRENT_TARGET=$(readlink -f ~/portal/current 2>/dev/null || true)
+            for dir in ~/portal/releases/*; do
+              [ -d "$dir" ] || continue
+              if [ "$(readlink -f "$dir")" != "$CURRENT_TARGET" ]; then
+                rm -rf "$dir"
+              fi
+            done
+          EOF
+
+      - name: 6. Enviar nova release via rsync
+        run: |
+          rsync -az --delete \
+            --exclude='.git*' \
+            --exclude='.github' \
+            --exclude='node_modules' \
+            --exclude='tests' \
+            --exclude='.env' \
+            ./ "${{ secrets.AD_SSH_USER }}@${{ secrets.AD_SSH_HOST }}:portal/releases/${{ env.RELEASE_ID }}/"
+
+      - name: 7. Vincular .env/uploads, compilar Blade (Acorn) e ativar symlink
+        run: |
+          ssh "${{ secrets.AD_SSH_USER }}@${{ secrets.AD_SSH_HOST }}" bash -s "${{ env.RELEASE_ID }}" << 'EOF'
+            set -e
+            RELEASE_DIR="$HOME/portal/releases/$1"
+            SHARED_DIR="$HOME/portal/shared"
+
+            # 1. Vincula .env compartilhado
+            if [ -f "$SHARED_DIR/.env" ]; then
+              ln -sfn "$SHARED_DIR/.env" "$RELEASE_DIR/.env"
+            fi
+
+            # 2. Vincula pasta de uploads do WordPress (ajuste se usar Bedrock: web/app/uploads)
+            rm -rf "$RELEASE_DIR/wp-content/uploads"
+            mkdir -p "$RELEASE_DIR/wp-content"
+            ln -sfn "$SHARED_DIR/uploads" "$RELEASE_DIR/wp-content/uploads"
+
+            # 3. Cria estrutura local de storage/cache dentro da release
+            # (Mantido por release para não quebrar o rollback entre versões diferentes)
+            mkdir -p "$RELEASE_DIR/storage/framework/cache" \
+                     "$RELEASE_DIR/storage/framework/sessions" \
+                     "$RELEASE_DIR/storage/framework/views" \
+                     "$RELEASE_DIR/storage/logs"
+
+            # 4. Limpa e recompila templates Blade e caches do Laravel Acorn via WP-CLI
+            cd "$RELEASE_DIR"
+            if command -v wp >/dev/null 2>&1; then
+              wp acorn view:clear --allow-root 2>/dev/null || true
+              wp acorn view:cache
+              wp acorn config:cache 2>/dev/null || true
+            else
+              echo "Aviso: WP-CLI não encontrado no PATH; views serão compiladas sob demanda."
+            fi
+
+            # 5. Troca atômica do symlink principal (site entra no ar já com Blade compilado)
+            ln -sfn "$RELEASE_DIR" "$HOME/portal/current"
+          EOF
+
+      - name: 8. Reiniciar worker PHP via API da AlwaysData (flush OPcache)
+        run: |
+          HTTP_STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
+            -X POST \
+            -u "${{ secrets.AD_API_TOKEN }}:" \
+            "https://api.alwaysdata.com/v1/site/${{ secrets.AD_SITE_ID }}/restart/")
+
+          if [ "$HTTP_STATUS" -ge 200 ] && [ "$HTTP_STATUS" -lt 300 ]; then
+            echo "Deploy concluído e OPcache reiniciado (HTTP $HTTP_STATUS)."
+          else
+            echo "::warning::Deploy ativo, mas falha ao reiniciar via API (HTTP $HTTP_STATUS)."
+          fi
