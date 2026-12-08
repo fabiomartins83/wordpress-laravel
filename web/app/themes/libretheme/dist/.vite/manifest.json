@@ -1,0 +1,17 @@
+{
+  "src/js/main.js": {
+    "file": "assets/main-J-C4rCy0.js",
+    "name": "main",
+    "src": "src/js/main.js",
+    "isEntry": true
+  },
+  "src/scss/main.scss": {
+    "file": "assets/styles-CGfEmyYG.css",
+    "name": "styles",
+    "names": [
+      "styles.css"
+    ],
+    "src": "src/scss/main.scss",
+    "isEntry": true
+  }
+}
