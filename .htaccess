@@ -1,6 +1,6 @@
 <IfModule mod_rewrite.c>
 RewriteEngine On
-RewriteBase /fabio/wordpress-bedrock-v2/
+RewriteBase /fabio/wordpress-bedrock/
 
 # Bloqueia acesso direto a arquivos e pastas sensíveis
 RewriteRule ^(composer\.(json|lock)|package(-lock)?\.json|pnpm-lock\.yaml|yarn\.lock|\.env.*|\.git|vendor|config|web/app/themes/libretheme/node_modules)(/|$) - [F,L]
@@ -12,9 +12,9 @@ RewriteRule ^web/ - [L]
 RewriteRule ^index\.php$ - [L]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
-RewriteCond %{DOCUMENT_ROOT}/fabio/wordpress-bedrock-v2/web/$1 !-f
-RewriteCond %{DOCUMENT_ROOT}/fabio/wordpress-bedrock-v2/web/$1 !-d
-RewriteRule . /fabio/wordpress-bedrock-v2/web/index.php [L]
+RewriteCond %{DOCUMENT_ROOT}/fabio/wordpress-bedrock/web/$1 !-f
+RewriteCond %{DOCUMENT_ROOT}/fabio/wordpress-bedrock/web/$1 !-d
+RewriteRule . /fabio/wordpress-bedrock/web/index.php [L]
 
 # Encaminha arquivos ou diretórios reais existentes para web/
 RewriteRule ^(.*)$ web/$1 [L]
