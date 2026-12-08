@@ -1,0 +1,314 @@
+(function ($) {
+	"use strict";
+
+	// -------------------------------
+	// -------- Custom Font ----------
+	// -------------------------------z
+	$(".ultp-font-variation-action").on("click", function () {
+		const variation = $(this)
+			.siblings(".ultp-custom-font-copy")
+			.clone()
+			.removeClass("ultp-custom-font-copy")
+			.addClass("ultp-custom-font ultp-font-open")
+			.insertBefore(this);
+		variation.find('select[name="weight[]"]').trigger("focus");
+	});
+	$(document).on("click", ".ultp-custom-font-close", function () {
+		$(this)
+			.closest(".ultp-custom-font-container")
+			.removeClass("ultp-font-open");
+	});
+	$(document).on("click", ".ultp-custom-font-edit", function () {
+		$(this).closest(".ultp-custom-font-container").addClass("ultp-font-open");
+	});
+	$(document).on("click", ".ultp-custom-font-delete", function () {
+		$(this).closest(".ultp-custom-font").remove();
+	});
+	$(document).on("click", ".ultp-font-upload", function () {
+		const that = $(this);
+		$(this).addClass("rty");
+		const ultpCustomFont = wp
+			.media({
+				title: "Add Font",
+				button: { text: "Add New Font" },
+				multiple: false,
+			})
+			.on("select", function () {
+				const attachment = ultpCustomFont
+					.state()
+					.get("selection")
+					.first()
+					.toJSON();
+				that.closest(".ultp-font-file-list").find("input").val(attachment.url);
+			})
+			.open();
+	});
+	// -------------------------------
+	// -------------------------------
+	// -------------------------------
+
+	if (window?.location?.search == "?page=ultp-settings") {
+		function initializeColorPicker() {
+			// handle color picker
+			$(".ultp-color-picker").wpColorPicker({
+				change: function (e, ui) {
+					$(this)
+						.closest(".ultp-settings-field")
+						.find(".ultp-color-code")
+						.val(ui.color.toString());
+				},
+			});
+			$(".ultp-color-code").bind("change keyup input", function () {
+				$(this)
+					.closest(".ultp-settings-field")
+					.find(".wp-color-result")
+					.css("background-color", $(this).val());
+			});
+
+			// handle re generate google font
+			$("input[name=disable_google_font]")
+				.off("change")
+				.on("change", function () {
+					if ($(this).is(":checked")) {
+						$("#postx-regenerate-css").addClass("active");
+					} else {
+						$("#postx-regenerate-css").removeClass("active");
+					}
+				});
+		}
+
+		// Initialize color picker
+		initializeColorPicker();
+
+		// MutationObserver instance
+		const observer = new MutationObserver(function (mutations) {
+			mutations.forEach(function (mutation) {
+				if (mutation.type === "childList" || mutation.type === "subtree") {
+					initializeColorPicker();
+				}
+			});
+		});
+
+		// Start observing
+		observer.observe(document.body, {
+			childList: true,
+			subtree: true,
+		});
+	}
+
+	// $("#toplevel_page_ultp-settings ul > li > a").each(function (e) {
+	// 	if (
+	// 		$(this).attr("href") &&
+	// 		$(this).attr("href").indexOf("?page=ultp-settings") > 0
+	// 	) {
+	// 		if ($(this).hasClass("wp-first-item") != false) {
+	// 			$(this).attr("href", $(this).attr("href") + "#home");
+	// 		}
+
+	// 		if (ultp_option_panel.settings) {
+	// 			if (
+	// 				$(this).attr("href").indexOf("#builder") > 0 &&
+	// 				ultp_option_panel.settings?.ultp_builder != "true"
+	// 			) {
+	// 				$(this).hide();
+	// 			}
+	// 			if (
+	// 				$(this).attr("href").indexOf("#custom-font") > 0 &&
+	// 				ultp_option_panel.settings?.ultp_custom_font != "true"
+	// 			) {
+	// 				$(this).hide();
+	// 			}
+	// 			if (
+	// 				$(this).attr("href").indexOf("#saved-templates") > 0 &&
+	// 				ultp_option_panel.settings?.ultp_templates != "true"
+	// 			) {
+	// 				$(this).hide();
+	// 			}
+	// 		}
+
+	// 		let hasID = $(this).attr("href").indexOf("#");
+	// 		$(this).attr(
+	// 			"id",
+	// 			"postx-submenu-" +
+	// 				(hasID > 0 ? $(this).attr("href").split("#")[1] : "home"),
+	// 		);
+
+	// 		if ($(this).attr("href").indexOf("?ultp=plugins") > 0) {
+	// 			$(this).attr("target", "_blank");
+	// 		}
+	// 	}
+	// 	if ($(this).attr("href").indexOf("?page=go_postx_pro") > 0) {
+	// 		$(this).attr("target", "_blank");
+	// 	}
+	// });
+
+	$(document).on("click", ".ultp-popup-close", function () {
+		if (!$(this).hasClass("popup-center")) {
+			$(this).closest(".ultp-popup-container").removeClass("active");
+		}
+	});
+
+	$(document).on("click", ".ultp-block-settings", function () {
+		$(this).parent().find(".ultp-popup-container").addClass("active");
+	});
+
+	// *************************************
+	// PostX Builder Metabox Settings
+	// *************************************
+	const selector = $(".postx-meta-sidebar-position select");
+	function changeSidebar() {
+		if (selector.length > 0) {
+			if (selector.val() == "left" || selector.val() == "right") {
+				$(".postx-meta-sidebar-widget").show();
+			} else {
+				$(".postx-meta-sidebar-widget").hide();
+			}
+		}
+	}
+	changeSidebar();
+	selector.on("change", function () {
+		changeSidebar();
+	});
+
+	// Keep the WordPress submenu in sync with dashboard navigation from either menu.
+	function syncDashboardSubmenu() {
+		if (
+			new URLSearchParams(window.location.search).get("page") !==
+			"ultp-settings"
+		) {
+			return;
+		}
+
+		const hash = window.location.hash || "#home";
+		if (hash.includes("demoid")) {
+			return;
+		}
+
+		document
+			.querySelectorAll("#toplevel_page_ultp-settings ul li a")
+			.forEach(function (link) {
+				const url = new URL(link.href, window.location.href);
+				const selected =
+					url.searchParams.get("page") === "ultp-settings" &&
+					(url.hash || "#home") === hash;
+				link.closest("li").classList.toggle("current", selected);
+				link.classList.toggle("current", selected);
+				if (selected) {
+					link.setAttribute("aria-current", "page");
+				} else {
+					link.removeAttribute("aria-current");
+				}
+			});
+	}
+
+	syncDashboardSubmenu();
+	window.addEventListener("hashchange", syncDashboardSubmenu);
+	window.addEventListener("popstate", syncDashboardSubmenu);
+
+	$(".page-title-action").on("click", function (e) {
+		if ($(".ultp-pro-needed").length > 0) {
+			const href = $(this).attr("href");
+			if (href.indexOf("post_type=ultp_builder") > 0) {
+				e.preventDefault();
+				$(".ultp-popup-container").addClass("active");
+			}
+		}
+	});
+	$(".ultp-popup-close").on("click", function () {
+		$(this).closest(".ultp-popup-container").removeClass("active");
+	});
+	// *************************************
+	// Ultp Builder Image
+	// *************************************
+	// If any Default Video Have not Caption Default caption should be empty
+	$("#ultp-add-input").on("change", function () {
+		const inputVal = $(this).val();
+		if (inputVal == "") {
+			jQuery("#ultp-add-caption").val("");
+		}
+	});
+
+	$(".ultp-add-media").on("click", function () {
+		let ultpFeatVideo = wp
+			.media({
+				title: "Insert Video",
+				button: {
+					text: "Add New Image",
+				},
+				multiple: false,
+				library: {
+					type: "video",
+				},
+			})
+			.on("select", function () {
+				let attachment = ultpFeatVideo
+					.state()
+					.get("selection")
+					.first()
+					.toJSON();
+				jQuery("#ultp-add-input").val(attachment.url);
+				jQuery("#ultp-add-caption").val(attachment.caption);
+				// videoView.attr('src', attachment.url);
+			})
+			.open();
+	});
+
+	// *************************************
+	// Disable Google Font Action
+	// *************************************
+
+	$(document).on("click", "#postx-regenerate-css", function () {
+		const that = $(this);
+		$.ajax({
+			url: ultp_option_panel.ajax,
+			type: "POST",
+			data: {
+				action: "ultp_disable_google_font",
+				wpnonce: ultp_option_panel.security,
+			},
+			beforeSend: function () {
+				that.addClass("ultp-spinner");
+			},
+			success: function (res) {
+				if (res.success) {
+					that.find(".ultp-text").text(res.data);
+				}
+			},
+			complete: function () {
+				that.removeClass("ultp-spinner");
+			},
+			error: function (xhr) {
+				console.error(
+					"PostX request failed. Please try again.",
+					xhr.statusText,
+					xhr.responseText,
+				);
+			},
+		});
+	});
+
+	// -------------------------------
+	// -- Saved Template / Builder Back Button --
+	// -------------------------------
+	// The editor's back button links to edit.php?post_type=..., the list screen. Send it to the
+	// post type's PostX dashboard tab instead. The button has no stable class across WordPress
+	// versions and is re-rendered, so match it by its link and fix it as the user reaches it.
+	const editorBackUrls = {
+		ultp_templates: ultp_option_panel.saved_template_url,
+		ultp_builder: ultp_option_panel.builder_url,
+	};
+	const editorBackUrl =
+		$("body").hasClass("block-editor-page") &&
+		editorBackUrls[ultp_option_panel.post_type];
+	if (editorBackUrl) {
+		$(document).on("pointerover focusin click", "a[href]", function () {
+			const url = new URL(this.href, window.location.href);
+			if (
+				url.pathname.endsWith("/edit.php") &&
+				url.search === "?post_type=" + ultp_option_panel.post_type
+			) {
+				this.href = editorBackUrl;
+			}
+		});
+	}
+})(jQuery);

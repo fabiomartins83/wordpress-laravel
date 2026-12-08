@@ -1,0 +1,226 @@
+/* =========================
+	Root
+============================ */
+:root {
+	--postx-text-sm-size: 14px;
+	--postx-text-size: 16px;
+	--postx-gutter-35: 35px;
+	--postx-gutter-15: 15px;
+	--postx-gutter-10: 10px;
+	--postx-gutter-5: 5px;
+	--postx-gutter-2: 2px;
+	--postx-transition-400: 400ms;
+}
+:root {
+	--postx-body-color: #f2f2f2;
+	--postx-white-color: #ffffff;
+	--postx-dark-color: #000;
+	--postx-primary-hover-color: #056fdb;
+	--postx-border-color: #eaedf2;
+	--postx-success-button-color: #73b81c;
+	--postx-success-button-hover-color: #619e14;
+	--postx-warning-button-color: #d88a02;
+}
+:root {
+	--postx-primary-color: #1F66FF;
+	--postx-h2-fontsize: 28px;
+	--postx-h5-fontsize: 20px;
+	--postx-h2-weight: 500;
+	--postx-h5-weight: 600;
+}
+/* =========================
+	Plugins body Style
+============================ */
+.toplevel_page_ultp-settings #wpcontent , .postx_page_ultp-setup-wizard #wpcontent{
+	padding-left: 0;
+}
+/* The PostX dashboard has its own notices; hide WordPress and other plugins' admin notices there as these will break the dashboard design. */
+.toplevel_page_ultp-settings .notice {
+	display: none !important;
+}
+/* =========================
+	Button
+============================ */
+.ultp-btn {
+	font-size: var(--postx-text-size);
+	line-height: 1;
+	font-weight: 600;
+	text-decoration: none;
+	border-radius: var(--postx-gutter-2);
+	transition: var(--postx-transition-400);
+	padding: var(--postx-gutter-15) var(--postx-gutter-35);
+	cursor: pointer;
+}
+.ultp-btn:focus {
+	box-shadow: none;
+	outline: 0;
+}
+button.ultp-btn {
+	box-shadow: none;
+	border: 0;
+}
+.ultp-btn-sm {
+	padding: var(--postx-gutter-5) var(--postx-gutter-10);
+	font-size: var(--postx-text-sm-size);
+}
+.ultp-btn-success {
+	color: var(--postx-white-color);
+	background: var(--postx-success-button-color);
+}
+.ultp-btn-success:hover,
+.ultp-btn-success:focus {
+	color: var(--postx-white-color);
+	background: var(--postx-success-button-hover-color);
+}
+.ultp-image-rotate {
+	text-align: center;
+	padding-top: 12%;
+	position: absolute;
+	width: 100%;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	font-size: 18px;
+}
+
+.interface-interface-skeleton__editor {
+	overflow-y: hidden
+}
+/* =========================
+	Color Field Popup
+============================ */
+.ultp-settings-field .wp-picker-open {
+	display: inline;
+}
+
+.ultp-settings-field .wp-picker-open+.wp-picker-input-wrap {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.ultp-settings-field .wp-picker-input-wrap label{
+	display: none;
+}
+.ultp-settings-field .wp-picker-open+.wp-picker-input-wrap input {
+	width: auto !important;
+}
+/* =========================
+			Custom font
+/* =========================*/
+.ultp-custom-font-copy {
+	display: none;
+}
+.ultp-custom-font {
+	margin-bottom: 16px;
+	min-inline-size: 0;
+	padding: 12px;
+	border: 1px solid #c3c4c7;
+}
+.ultp-custom-font-heading {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 8px 12px;
+}
+.ultp-custom-font-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+.ultp-custom-font-container:not(.ultp-font-open) .ultp-custom-font-content,
+.ultp-custom-font-container:not(.ultp-font-open) select[name="weight[]"],
+.ultp-custom-font-container:not(.ultp-font-open) .ultp-custom-font-close {
+	display: none;
+}
+.ultp-custom-font-container.ultp-font-open .ultp-custom-font-edit,
+.ultp-custom-font-container.ultp-font-open .ultp-custom-font-weight {
+	display: none;
+}
+.ultp-custom-font-preview {
+	font-size: 20px;
+}
+th:has(.ultp-custom-font-preview-th) {
+	width: 30%;
+}
+/* =========================
+	Ultp Builder Video Meta
+============================ */
+.ultp-add-media-image-head {
+	display: flex;
+	align-items: center;
+}
+.ultp-add-media-image-head img {
+	width: 35px;
+	margin-right: 6px;
+}
+.ultp-add-media-image-head span {
+	white-space: nowrap;
+}
+#ultp-feature-video .inside {
+	padding-left: 16px;
+}
+#ultp-feature-video .postbox-header h2 {
+	padding-left: 12px !important;
+}
+.ultp-meta-video #ultp-add-input, .ultp-meta-video #ultp-add-caption {
+	display: block;
+	width: 100%;
+	max-height: 36px;
+	color: #454545;
+	font-size: 12px;
+	border: solid 1px #dcdcdc;
+	padding-right: 40px;
+}
+.ultp-meta-video > label {
+	margin: 5px 0px;
+	display: block;
+	font-size: 14px;
+	font-weight: 500;
+	color: #1c1c1c;
+}
+.ultp-meta-video > h4 {
+	margin: 5px 0px 10px;
+	font-size: 15px;
+}
+.ultp-meta-video > span {
+	font-style: italic;
+	font-size: 12px;
+	display: inline-block;
+	margin-bottom: 12px;
+	color: #1c1c1c;
+}
+.ultp-meta-video .ultp-video-input .ultp-add-media {
+	position: absolute;
+	top: 0;
+	right: -1px;
+	height: 100%;
+	box-sizing: border-box;
+	cursor: pointer;
+	background: #037fff;
+	border: none;
+	color: #fff;
+	border-radius: 0 4px 4px 0;
+	padding: 0 10px;
+}
+
+.ultp-meta-video .ultp-video-input {
+	position: relative;
+}
+.ultp-meta-video .ultp-dash-builder-btn {
+	margin: 15px 0;
+	color: #ffffff;
+	padding: 10px;
+	font-size: 14px;
+	background: #037fff;
+	text-decoration: none;
+	display: block;
+	border-radius: 4px;
+	text-align: center;
+	width: fit-content;
+	box-sizing: border-box;
+}
+.metabox-location-side .ultp-meta-video .ultp-dash-builder-btn {
+	width: 100%;
+}
