@@ -30,7 +30,7 @@ add_shortcode('teste_fontes', static function (): string {
     }
 
     return '<div class="my-4 p-4 border rounded bg-light">'
-        . '<h2 class="h5 mb-3">Teste de Fontes Tipográficas</h2>'
+        . '<h3 class="h5 mb-3">Fontes tipográficas carregadas: </h3>'
         . '<div class="list-group">' . $items . '</div>'
         . '</div>';
 });
