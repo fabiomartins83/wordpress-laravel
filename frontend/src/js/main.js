@@ -1,5 +1,6 @@
 import { createApp } from 'vue';
 import './stack-playground.js';
+import './typography-tester.js';
 
 const ExemploContador = {
   template: `
