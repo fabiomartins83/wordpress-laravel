@@ -38,86 +38,72 @@ var e=Object.defineProperty,t=(t,n)=>{let r=Object.setPrototypeOf({},null);for(v
 
         <pre class="bg-light p-2 rounded border small mb-0">{{ JSON.stringify(initialData, null, 2) }}</pre>
       </div>
-    `}).mount(Vh)}var Hh=document.getElementById(`vue-typography-tester`);Hh&&$u({setup(){return{rawText:Sn(`Digite ou cole seu texto aqui.
+    `}).mount(Vh)}var Hh=document.getElementById(`vue-typography-tester`),Uh=`Digite ou cole seu texto aqui.
 
-Todas as alterações de texto, fonte, tamanho, cor da letra, cor de fundo e estilos são aplicadas de forma reativa e instantânea no quadro de visualização ao lado.`),selectedFont:Sn(`arial`),fontSize:Sn(12),textColor:Sn(`#212529`),bgColor:Sn(`#f8f9fa`),isItalic:Sn(!1),isBold:Sn(!1),isUnderline:Sn(!1),fontOptions:[{label:`Arial`,value:`arial`},{label:`Verdana`,value:`verdana`},{label:`Calibri`,value:`calibri`},{label:`Helvetica`,value:`helvetica`},{label:`Times New Roman`,value:`times-new-roman`},{label:`Georgia`,value:`georgia`},{label:`Garamond`,value:`garamond`},{label:`Courier New`,value:`courier-new`}],fontSizeOptions:[8,9,10,11,12,14,16,18,20,24,28,32,36]}},template:`
+Todas as alterações de texto, fonte, tamanho, cor da letra, cor de fundo e estilos são aplicadas de forma reativa e instantânea no quadro de visualização ao lado.`,Wh=[{label:`Sans-Serif`,options:[{label:`Arial`,value:`arial`},{label:`Calibri`,value:`calibri`},{label:`Helvetica`,value:`helvetica`},{label:`Padrão do sistema`,value:`system-ui`},{label:`Segoe UI`,value:`segoe-ui`},{label:`Verdana`,value:`verdana`}]},{label:`Serif`,options:[{label:`Garamond`,value:`garamond`},{label:`Georgia`,value:`georgia`},{label:`Times New Roman`,value:`times-new-roman`}]},{label:`Mono`,options:[{label:`Courier New`,value:`courier-new`}]}],Gh=[8,9,10,11,12,14,16,18,20,24,28,32,36];Hh&&$u({setup(){let e=Sn(Uh),t=Sn(`system-ui`),n=Sn(12),r=Sn(`#212529`),i=Sn(`#f8f9fa`),a=Sn(!1),o=Sn(!1),s=Sn(!1);return{rawText:e,selectedFont:t,fontSize:n,colorPickers:[{id:`color-texto`,label:`Cor do Texto`,title:`Escolha a cor do texto`,model:r},{id:`color-fundo`,label:`Cor de Fundo`,title:`Escolha a cor de fundo do span`,model:i}],styleToggles:[{id:`check-italico`,label:`Itálico`,model:a},{id:`check-negrito`,label:`Negrito`,model:o},{id:`check-sublinhado`,label:`Sublinhado`,model:s}],fontGroups:Wh,fontSizeOptions:Gh,previewStyle:Dc(()=>({color:r.value,backgroundColor:i.value,fontSize:`${n.value}pt`,fontStyle:a.value?`italic`:`normal`,fontWeight:o.value?`bold`:`normal`,textDecoration:s.value?`underline`:`none`,display:`block`,whiteSpace:`pre-wrap`,overflowWrap:`anywhere`,wordBreak:`break-word`,margin:`0`,padding:`0.375rem 0.75rem`,lineHeight:`1.5`,width:`100%`,maxWidth:`100%`,minWidth:`0`,flex:`1 1 auto`}))}},template:`
       <div>
-        <!-- Área superior: Coluna Esquerda (Entrada de Texto) e Coluna Direita (Visualização) -->
-<!-- Área superior: Coluna Esquerda (Entrada de Texto) e Coluna Direita (Visualização) -->
         <div class="row g-4 mb-4">
-          <!-- Caixa de Texto Comprida (Lado Esquerdo com Scrollbar à Esquerda) -->
-          <div class="col-12 col-md-6 d-flex flex-column">
+          <div class="col-12 col-md-6 d-flex flex-column" style="min-width: 0;">
             <label for="input-texto-comprido" class="form-label d-block text-center fw-semibold text-muted small text-uppercase">
               Entrada de Texto
             </label>
             <textarea
               id="input-texto-comprido"
               v-model="rawText"
-              class="form-control flex-grow-1"
+              class="form-control flex-grow-1 w-100"
               rows="12"
               placeholder="Escreva seu texto aqui..."
-              style="overflow-y: auto; direction: rtl; unicode-bidi: plaintext; text-align: left; resize: vertical;"
+              style="overflow-y: auto; direction: rtl; unicode-bidi: plaintext; text-align: left; resize: vertical; min-width: 0; max-width: 100%; margin: 0; padding: 0.375rem 0.75rem; line-height: 1.5;"
             ></textarea>
           </div>
 
-          <!-- Visualização (Lado Direito) -->
-          <div class="col-12 col-md-6 d-flex flex-column">
+          <div class="col-12 col-md-6 d-flex flex-column" style="min-width: 0;">
             <label class="form-label d-block text-center fw-semibold text-muted small text-uppercase">
               Visualização Formatada
             </label>
-            <div class="border rounded p-3 flex-grow-1" style="min-height: 300px; overflow-y: auto;">
+            <div
+              class="form-control flex-grow-1 d-flex flex-column p-0 m-0 w-100"
+              style="min-height: 300px; min-width: 0; max-width: 100%; overflow-y: auto; overflow-x: hidden;"
+            >
               <span
                 id="texto-formatado"
                 :class="selectedFont"
-                :style="{
-                  color: textColor,
-                  backgroundColor: bgColor,
-                  fontSize: fontSize + 'pt',
-                  fontStyle: isItalic ? 'italic' : 'normal',
-                  fontWeight: isBold ? 'bold' : 'normal',
-                  textDecoration: isUnderline ? 'underline' : 'none',
-                  display: 'inline-block',
-                  whiteSpace: 'pre-wrap',
-                  padding: '0.5rem 0.75rem',
-                  borderRadius: '0.25rem',
-                  width: '100%'
-                }"
+                :style="previewStyle"
               >{{ rawText }}</span>
             </div>
           </div>
         </div>
 
-        <!-- Barra inferior: Fonte, Tamanho e Cores com mesma largura + Checkboxes à direita -->
-        <div class="row g-3 align-items-start pt-3 border-top">
-          <div class="col-12 col-md-4">
+        <div
+          class="pt-3 border-top"
+          style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1rem; align-items: start;"
+        >
+          <div style="grid-column: span 2; min-width: 0;">
             <label for="select-fonte" class="form-label fw-semibold mb-2">
-              Tipografia (Classe CSS)
+              Tipografia
             </label>
-            <select
-              id="select-fonte"
-              v-model="selectedFont"
-              class="form-select"
-            >
-              <option
-                v-for="font in fontOptions"
-                :key="font.value"
-                :value="font.value"
+            <select id="select-fonte" v-model="selectedFont" class="form-select">
+              <optgroup
+                v-for="group in fontGroups"
+                :key="group.label"
+                :label="group.label"
               >
-                {{ font.label }} (.{{ font.value }})
-              </option>
+                <option
+                  v-for="font in group.options"
+                  :key="font.value"
+                  :value="font.value"
+                >
+                  {{ font.label }}
+                </option>
+              </optgroup>
             </select>
           </div>
 
-          <!-- Largura igual: Tamanho da fonte -->
-          <div class="col-4 col-md-2">
+          <div style="grid-column: span 1; min-width: 0;">
             <label for="select-tamanho" class="form-label fw-semibold mb-2">
               Tamanho
             </label>
-            <select
-              id="select-tamanho"
-              v-model.number="fontSize"
-              class="form-select"
-            >
+            <select id="select-tamanho" v-model.number="fontSize" class="form-select">
               <option
                 v-for="size in fontSizeOptions"
                 :key="size"
@@ -128,81 +114,46 @@ Todas as alterações de texto, fonte, tamanho, cor da letra, cor de fundo e est
             </select>
           </div>
 
-          <!-- Largura igual: Cor do texto -->
-          <div class="col-4 col-md-2">
-            <label for="color-texto" class="form-label fw-semibold mb-2">
-              Cor do Texto
+          <div
+            v-for="picker in colorPickers"
+            :key="picker.id"
+            style="grid-column: span 1; min-width: 0;"
+          >
+            <label :for="picker.id" class="form-label fw-semibold mb-2">
+              {{ picker.label }}
             </label>
-            <div class="d-flex align-items-center gap-2">
+            <div class="d-flex flex-column align-items-start gap-1">
               <input
-                id="color-texto"
-                v-model="textColor"
+                :id="picker.id"
+                v-model="picker.model.value"
                 type="color"
                 class="form-control form-control-color"
-                title="Escolha a cor do texto"
+                :title="picker.title"
               />
-              <span class="font-monospace small text-muted text-truncate">{{ textColor }}</span>
+              <span class="font-monospace small text-muted text-truncate w-100">{{ picker.model.value }}</span>
             </div>
           </div>
 
-          <!-- Largura igual: Cor de fundo -->
-          <div class="col-4 col-md-2">
-            <label for="color-fundo" class="form-label fw-semibold mb-2">
-              Cor de Fundo
-            </label>
-            <div class="d-flex align-items-center gap-2">
+          <div class="d-flex flex-column gap-1 pt-md-1" style="grid-column: span 1; min-width: 0;">
+            <div
+              v-for="toggle in styleToggles"
+              :key="toggle.id"
+              class="form-check mb-0"
+            >
               <input
-                id="color-fundo"
-                v-model="bgColor"
-                type="color"
-                class="form-control form-control-color"
-                title="Escolha a cor de fundo do span"
-              />
-              <span class="font-monospace small text-muted text-truncate">{{ bgColor }}</span>
-            </div>
-          </div>
-
-          <!-- Três checkboxes um abaixo do outro à direita da cor de fundo -->
-          <div class="col-12 col-md-2 d-flex flex-column gap-1 pt-md-1">
-            <div class="form-check mb-0">
-              <input
-                id="check-italico"
-                v-model="isItalic"
+                :id="toggle.id"
+                v-model="toggle.model.value"
                 type="checkbox"
                 class="form-check-input"
               />
-              <label for="check-italico" class="form-check-label fw-normal">
-                Itálico
-              </label>
-            </div>
-
-            <div class="form-check mb-0">
-              <input
-                id="check-negrito"
-                v-model="isBold"
-                type="checkbox"
-                class="form-check-input"
-              />
-              <label for="check-negrito" class="form-check-label fw-normal">
-                Negrito
-              </label>
-            </div>
-
-            <div class="form-check mb-0">
-              <input
-                id="check-sublinhado"
-                v-model="isUnderline"
-                type="checkbox"
-                class="form-check-input"
-              />
-              <label for="check-sublinhado" class="form-check-label fw-normal">
-                Sublinhado
+              <label :for="toggle.id" class="form-check-label fw-normal">
+                {{ toggle.label }}
               </label>
             </div>
           </div>
         </div>
       </div>
-    `}).mount(Hh);var Uh={template:`
+    `}).mount(Hh);var Kh={template:`
     <div class="card shadow-sm my-3">
       <div class="card-body">
         <h2 class="h5 card-title">Vue 3 + Bootstrap 5 Global</h2>
@@ -212,4 +163,4 @@ Todas as alterações de texto, fonte, tamanho, cor da letra, cor de fundo e est
         </button>
       </div>
     </div>
-  `,data(){return{count:0}}};function Wh(){document.querySelectorAll(`#app, [data-vue-app]`).forEach(e=>{if(e.__vue_app__)return;let t=$u({});t.component(`exemplo-contador`,Uh),t.mount(e),e.__vue_app__=t})}document.readyState===`loading`?document.addEventListener(`DOMContentLoaded`,Wh):Wh();
+  `,data(){return{count:0}}};function qh(){document.querySelectorAll(`#app, [data-vue-app]`).forEach(e=>{if(e.__vue_app__)return;let t=$u({});t.component(`exemplo-contador`,Kh),t.mount(e),e.__vue_app__=t})}document.readyState===`loading`?document.addEventListener(`DOMContentLoaded`,qh):qh();
