@@ -1,4 +1,7 @@
 <div class="container my-4">
+  @if (!empty($dataHoraFormatada))
+    <p class="text-muted small mb-4">{{ $dataHoraFormatada }}</p>
+  @endif
   <div class="card shadow-sm">
     <div class="card-header bg-dark text-white fw-semibold text-center">
       Laboratório de Tipografia em Tempo Real (Vue 3 + Font Stacks)
