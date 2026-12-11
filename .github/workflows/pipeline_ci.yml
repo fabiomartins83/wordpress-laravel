@@ -18,28 +18,84 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: "8.4"
-          extensions: mysqli, pdo_mysql, mbstring, curl, intl, zip, gd
+          extensions: mysqli, pdo_mysql, mbstring, curl, intl, zip, gd, exif
           tools: composer:v2
           coverage: none
 
-      - name: 3. Validate composer.json and composer.lock
+      - name: 4. Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: 5. Validate composer.json and composer.lock
         run: composer validate --strict
 
-      - name: 4. Install WordPress and Composer dependencies
+      - name: 6. Install PHP dependencies (Composer, WordPress core, Bedrock & Acorn)
         run: composer install --no-interaction --prefer-dist --no-progress
 
-      - name: 5. Lint custom PHP syntax (mu-plugins and custom themes)
+      - name: 7. Install Node dependencies and build frontend assets (Vite + Vue.js + Bootstrap)
         run: |
-          if [ -d "wp-content/mu-plugins" ]; then
-            find wp-content/mu-plugins -name "*.php" -print0 | xargs -0 -n1 php -l
+          if [ -f "package-lock.json" ]; then
+            npm ci
+          else
+            npm install
           fi
-          if [ -f "wp-config-sample.php" ]; then
-            php -l wp-config-sample.php
+          npm run build
+
+      - name: 8. Lint all custom PHP files and configuration (Bedrock, Acorn, mu-plugins & themes)
+        run: |
+          set -e
+          for target in config app web/app/mu-plugins web/app/themes web/wp-config.php wp-config-sample.php; do
+            if [ -d "$target" ]; then
+              echo "Verificando sintaxe PHP no diretório: $target"
+              find "$target" -type f -name "*.php" \
+                -not -path "*/vendor/*" \
+                -not -path "*/node_modules/*" \
+                -print0 | xargs -0 -r -n1 php -l
+            elif [ -f "$target" ]; then
+              echo "Verificando sintaxe PHP no arquivo: $target"
+              php -l "$target"
+            fi
+          done
+          echo "Linting de sintaxe PHP concluído com sucesso!"
+
+      - name: 9. Verify compiled frontend assets, Vite manifest and asset loader
+        run: |
+          set -e
+          BUILD_DIR=""
+          if [ -d "web/app/assets-dist" ]; then
+            BUILD_DIR="web/app/assets-dist"
+          elif [ -d "public/build" ]; then
+            BUILD_DIR="public/build"
+          else
+            echo "Erro: Diretório de saída do build (web/app/assets-dist ou public/build) não encontrado."
+            exit 1
           fi
 
-#      - name: 6. Verify custom Bootstrap & Vue.js assets exist
-#        run: |
-#          test -f wp-content/mu-plugins/custom-assets-loader.php
-#          test -f wp-content/mu-plugins/assets/style.css
-#          test -f wp-content/mu-plugins/assets/app.js
-#          echo "Todos os arquivos customizados de Bootstrap 5 e Vue.js 3 foram validados com sucesso!"
+          # 1. Garante que o diretório de build não está vazio
+          test -n "$(ls -A "$BUILD_DIR")"
+
+          # 2. Valida o manifest.json gerado pelo Vite (suporta raiz ou .vite/manifest.json)
+          if [ -f "$BUILD_DIR/.vite/manifest.json" ]; then
+            MANIFEST="$BUILD_DIR/.vite/manifest.json"
+          elif [ -f "$BUILD_DIR/manifest.json" ]; then
+            MANIFEST="$BUILD_DIR/manifest.json"
+          else
+            echo "Erro: manifest.json do Vite não encontrado em $BUILD_DIR."
+            exit 1
+          fi
+          php -r 'json_decode(file_get_contents($argv[1]), false, 512, JSON_THROW_ON_ERROR);' "$MANIFEST"
+
+          # 3. Confirma que há bundles JS (Vue.js/Bootstrap) e CSS compilados
+          JS_COUNT=$(find "$BUILD_DIR" -type f -name "*.js" | wc -l)
+          CSS_COUNT=$(find "$BUILD_DIR" -type f -name "*.css" | wc -l)
+          test "$JS_COUNT" -gt 0
+          test "$CSS_COUNT" -gt 0
+
+          # 4. Verifica se o loader customizado de assets existe (caso esteja em mu-plugins)
+          if [ -f "web/app/mu-plugins/custom-assets-loader.php" ]; then
+            php -l web/app/mu-plugins/custom-assets-loader.php
+          fi
+
+          echo "Sucesso: $JS_COUNT arquivo(s) JS, $CSS_COUNT arquivo(s) CSS e $MANIFEST validados em $BUILD_DIR!"
