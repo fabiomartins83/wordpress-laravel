@@ -1,0 +1,43 @@
+# Comportamento padrão para arquivos de texto
+* text=auto
+
+# Padroniza LF no repositório e em ambientes Linux/CI
+*.php text eol=lf
+*.blade.php text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.ts text eol=lf
+*.vue text eol=lf
+*.scss text eol=lf
+*.sass text eol=lf
+*.css text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.sh text eol=lf
+*.gitignore text eol=lf
+*.gitattributes text eol=lf
+.htaccess text eol=lf
+
+# Arquivos batch/cmd do Windows mantêm CRLF se existirem
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binários não devem passar por conversão de quebra de linha
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.svg binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.eot binary
+*.zip binary
+*.gz binary
+*.pdf binary
+*.mo binary
