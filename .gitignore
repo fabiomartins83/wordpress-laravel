@@ -34,3 +34,7 @@ wp-cli.local.yml
 /frontend/node_modules
 /node_modules
 node_modules/
+
+# WP Vivid Backup
+web/app/wpvividbackups/
+web/app/wpvivid_staging/
