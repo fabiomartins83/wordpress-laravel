@@ -1,8 +1,9 @@
 # Application
-web/app/mu-plugins/*/
-web/app/themes/twentytwentyfive/
-web/app/upgrade
-web/app/languages
+web/app/plugins/
+!web/app/plugins/.gitkeep
+web/app/themes/
+web/app/upgrade/
+web/app/languages/
 web/app/cache/*
 
 # WordPress
