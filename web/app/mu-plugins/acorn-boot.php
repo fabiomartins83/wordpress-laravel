@@ -13,11 +13,19 @@ add_action('after_setup_theme', static function (): void {
         return;
     }
 
-    if (!function_exists('app') || !app()->bound('app')) {
-        \Roots\Acorn\Application::configure(dirname(__DIR__, 3))
-            ->withProviders([
-                // Adicione aqui Service Providers customizados do Laravel, se houver
-            ])
-            ->boot();
+    try {
+        $alreadyBooted = function_exists('app') && app()->bound('app');
+
+        if (!$alreadyBooted) {
+            \Roots\Acorn\Application::configure(dirname(__DIR__, 3))
+                ->withProviders([
+                    // Adicione aqui Service Providers customizados do Laravel, se houver
+                ])
+                ->boot();
+        }
+    } catch (\Throwable $e) {
+        if (function_exists('error_log')) {
+            error_log('[acorn-boot] Falha ao inicializar o Acorn: ' . $e->getMessage());
+        }
     }
 }, 5);
