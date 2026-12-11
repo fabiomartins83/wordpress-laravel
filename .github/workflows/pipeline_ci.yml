@@ -27,6 +27,7 @@ jobs:
         with:
           node-version: "22"
           cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
 
       - name: 5. Validate composer.json and composer.lock
         run: composer validate --strict
@@ -35,6 +36,7 @@ jobs:
         run: composer install --no-interaction --prefer-dist --no-progress
 
       - name: 7. Install Node dependencies and build frontend assets (Vite + Vue.js + Bootstrap)
+        working-directory: frontend
         run: |
           if [ -f "package-lock.json" ]; then
             npm ci
@@ -64,19 +66,19 @@ jobs:
         run: |
           set -e
           BUILD_DIR=""
-          if [ -d "web/app/assets-dist" ]; then
-            BUILD_DIR="web/app/assets-dist"
-          elif [ -d "public/build" ]; then
-            BUILD_DIR="public/build"
-          else
-            echo "Erro: Diretório de saída do build (web/app/assets-dist ou public/build) não encontrado."
+          for candidate in "web/app/assets-dist" "frontend/web/app/assets-dist" "frontend/dist" "public/build"; do
+            if [ -d "$candidate" ] && [ -n "$(ls -A "$candidate")" ]; then
+              BUILD_DIR="$candidate"
+              break
+            fi
+          done
+
+          if [ -z "$BUILD_DIR" ]; then
+            echo "Erro: nenhum diretório de build não vazio foi encontrado."
             exit 1
           fi
 
-          # 1. Garante que o diretório de build não está vazio
-          test -n "$(ls -A "$BUILD_DIR")"
-
-          # 2. Valida o manifest.json gerado pelo Vite (suporta raiz ou .vite/manifest.json)
+          # 1. Valida o manifest.json gerado pelo Vite (suporta raiz ou .vite/manifest.json)
           if [ -f "$BUILD_DIR/.vite/manifest.json" ]; then
             MANIFEST="$BUILD_DIR/.vite/manifest.json"
           elif [ -f "$BUILD_DIR/manifest.json" ]; then
@@ -87,13 +89,13 @@ jobs:
           fi
           php -r 'json_decode(file_get_contents($argv[1]), false, 512, JSON_THROW_ON_ERROR);' "$MANIFEST"
 
-          # 3. Confirma que há bundles JS (Vue.js/Bootstrap) e CSS compilados
+          # 2. Confirma que há bundles JS (Vue.js/Bootstrap) e CSS compilados
           JS_COUNT=$(find "$BUILD_DIR" -type f -name "*.js" | wc -l)
           CSS_COUNT=$(find "$BUILD_DIR" -type f -name "*.css" | wc -l)
           test "$JS_COUNT" -gt 0
           test "$CSS_COUNT" -gt 0
 
-          # 4. Verifica se o loader customizado de assets existe (caso esteja em mu-plugins)
+          # 3. Verifica se o loader customizado de assets existe (caso esteja em mu-plugins)
           if [ -f "web/app/mu-plugins/custom-assets-loader.php" ]; then
             php -l web/app/mu-plugins/custom-assets-loader.php
           fi
